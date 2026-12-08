@@ -30,7 +30,8 @@ GaussNewton:
   threads: 0                  # forked processes for the Jacobian columns and the observed Hessian (0: none)
   spanTolerance: 1.e-3        # Factorised: K F_j used if F_j is in the explored span to this, Eq. (17)
   covariance: 1               # C = 2 H^-1, Eq. (10)
-  hessian: observed           # observed (second differences of the chi2) | gaussnewton
+  hessian: observed           # observed (second differences of the chi2) | gaussnewton;
+                              #   default: observed with doErrors Hesse/Pumplin, gaussnewton with None
   hessianScheme: central      # central: O(h^2), P(P+1) chi2 calls | forward: O(h), P(P+3)/2 calls, as HESSE
   hessianDelta: 1.e-3         # chi2 change targeted by the second-difference steps
   doErrors: Hesse             # Hesse: symmetric bands from C | Pumplin: iterative Hessian, Eq. (18),
@@ -119,7 +120,7 @@ xFitter's b is the exact profile for the current t, so g_b ≈ 0 and g_eff is th
 gradient of the profiled χ² (envelope theorem). The log reports max |H_bb⁻¹ g_b|.
 The parameter priors add 2(p_j − μ_j)/s_j² to g and 2/s_j² to H.
 
-**(10) Covariance.** C = 2 H⁻¹ (Δχ² = 1). By default H is the observed Hessian of the
+**(10) Covariance.** C = 2 H⁻¹ (Δχ² = 1). By default with `doErrors: Hesse` or `Pumplin`, H is the observed Hessian of the
 objective (1) at the minimum, from second differences of the official χ²: central
 diagonal and off-diagonal terms, f(p ± h_j e_j) and f(p ± (h_j e_j + h_k e_k)), with
 steps for Δχ² ≈ 10⁻³ set from H_eff and refined once; P(P+1) χ² calls. The forward
@@ -259,6 +260,11 @@ processes.
   `threads: 2`, the fit takes 410 s instead of 776 s. The errors differ by at most
   4·10⁻⁵ relative: in a child, `fcn` starts from a different, history-dependent state at
   round-off level. With `threads: 0` the output is byte-identical to before.
+  The observed Hessian is the default only with `doErrors: Hesse` or `Pumplin`. With
+  `doErrors: None` (fits that only need the χ², e.g. the fixed-α_s points of a χ² scan) the
+  printed errors come from the Gauss–Newton Hessian at no extra cost; `hessian: observed`
+  restores the P(P+1) χ² calls. In a 17-parameter HERA + Z pT fit they were 63% of the
+  wall time.
 
 - **D11. Explored-subspace K instead of nodal probes.** The probe approach (K on a basis
   of input functions, one theory evaluation per x node and flavour) needs 7 × 199 ≈ 1400

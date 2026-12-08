@@ -53,7 +53,7 @@ struct Settings {
   bool factorised = false;      ///< J_t = K F, Eq. (14)
   gn::FactorisedOptions factorisedOptions;
   bool covariance = true;
-  bool observedHessian = true;  ///< covariance from second differences of the chi2 (as HESSE)
+  bool observedHessian = false;  ///< covariance from second differences of the chi2 (as HESSE); default with doErrors
   bool centralHessian = true;   ///< central off-diagonal second differences
   double hessianDelta = 1e-3;   ///< chi2 change targeted by the second-difference steps
   bool checkDerivatives = false;
@@ -89,7 +89,9 @@ Settings readSettings() {
   s.fd.relativeStep = node["fdStep"].as<double>(s.fd.relativeStep);
   s.fd.workers = node["threads"].as<int>(s.fd.workers);
   s.covariance = node["covariance"].as<int>(1) != 0;
-  const std::string hessian = node["hessian"].as<std::string>("observed");
+  // the observed Hessian costs P(P+1) chi2 calls: by default only when error bands are requested (D10)
+  const std::string doErrors = node["doErrors"].as<std::string>("None");
+  const std::string hessian = node["hessian"].as<std::string>(doErrors == "None" ? "gaussnewton" : "observed");
   if (hessian != "observed" && hessian != "gaussnewton")
     hf_errlog(2026102259, "F: GaussNewton: hessian must be observed or gaussnewton");
   s.observedHessian = hessian == "observed";
@@ -99,7 +101,7 @@ Settings readSettings() {
   s.centralHessian = hessianScheme == "central";
   s.hessianDelta = node["hessianDelta"].as<double>(s.hessianDelta);
   s.checkDerivatives = node["checkDerivatives"].as<int>(0) != 0;
-  s.pumplin = node["doErrors"].as<std::string>("None") == "Pumplin";
+  s.pumplin = doErrors == "Pumplin";
   s.iterative.maxIterations = node["pumplinIterations"].as<int>(s.iterative.maxIterations);
   s.iterative.delta = node["pumplinDelta"].as<double>(s.iterative.delta);
   s.iterative.tolerance = node["pumplinTolerance"].as<double>(s.iterative.tolerance);
