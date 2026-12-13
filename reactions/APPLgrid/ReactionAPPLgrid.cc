@@ -205,14 +205,17 @@ void ReactionAPPLgrid::compute(TermData*td,valarray<double>&val,map<string,valar
           grid->setckm(loc_ckm);
         }
         td->actualizeWrappers();
+        // APPLgrid shares its PDF cache when both callbacks have the same address.
+        const auto pdf2 = td->getPDF(0) == td->getPDF(1)
+                          ? pdf_xfxq_wrapper_ : pdf_xfxq_wrapper1_;
 	#ifdef APPLWRAP_FOUND
         // --- Use applwrap sconvolute instead of vconvolute ---
-	appl::TH1D* hres = applwrap(grid).sconvolute(pdf_xfxq_wrapper_, pdf_xfxq_wrapper1_, alphas_wrapper_, order-1, muR, muF, eScale);
+	appl::TH1D* hres = applwrap(grid).sconvolute(pdf_xfxq_wrapper_, pdf2, alphas_wrapper_, order-1, muR, muF, eScale);
 	gridVals = hres->y();
 	delete hres;
 	#else
 	// --- Use standard vconvolute function ---
-	gridVals=grid->vconvolute(pdf_xfxq_wrapper_,pdf_xfxq_wrapper1_,alphas_wrapper_,order-1,muR,muF,eScale);
+	gridVals=grid->vconvolute(pdf_xfxq_wrapper_,pdf2,alphas_wrapper_,order-1,muR,muF,eScale);
 	#endif
       }else{
         // use reference histogram
