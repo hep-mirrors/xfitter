@@ -49,9 +49,9 @@ cd deps
 echo "Installing DYTurbo ${dyturbover}..."
 if [[ $http == "curl" ]]
 then
-    curl -fL -o dyturbo-${dyturbover}.tar.gz https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz || exit 1
+    curl -A HEPFORGE -fL -o dyturbo-${dyturbover}.tar.gz https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz || exit 1
 else
-    wget -O dyturbo-${dyturbover}.tar.gz https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz || exit 1
+    wget -U HEPFORGE -O dyturbo-${dyturbover}.tar.gz https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz || exit 1
 fi
 tar xfz dyturbo-${dyturbover}.tar.gz || exit 1
 cd dyturbo-${dyturbover} || exit 1
