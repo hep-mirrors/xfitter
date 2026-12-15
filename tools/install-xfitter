@@ -363,9 +363,9 @@ else
 
     if [[ $http == "curl" ]]
     then
-        curl https://lhapdf.hepforge.org/downloads/${lhapdf}-${lhapdfver}.tar.gz > ${lhapdf}-${lhapdfver}.tar.gz 2>> $CURRENTDIR/install.log
+        curl -A HEPFORGE -fL https://lhapdf.hepforge.org/downloads/${lhapdf}-${lhapdfver}.tar.gz > ${lhapdf}-${lhapdfver}.tar.gz 2>> $CURRENTDIR/install.log
     else
-        wget --no-check-certificate https://lhapdf.hepforge.org/downloads/${lhapdf}-${lhapdfver}.tar.gz >> $CURRENTDIR/install.log 2>&1
+        wget -U HEPFORGE --no-check-certificate https://lhapdf.hepforge.org/downloads/${lhapdf}-${lhapdfver}.tar.gz >> $CURRENTDIR/install.log 2>&1
     fi
     #cat $CURRENTDIR/install.log
     tar xfz ${lhapdf}-${lhapdfver}.tar.gz  >> $CURRENTDIR/install.log 2>&1
@@ -426,9 +426,9 @@ else
     if [[ $hoppetver == "1.2.0" ]]; then
         if [[ $http == "curl" ]]
         then
-            curl http://hoppet.hepforge.org/downloads/hoppet-${hoppetver}.tgz > hoppet-${hoppetver}.tgz 2>> $CURRENTDIR/install.log
+            curl -A HEPFORGE -fL http://hoppet.hepforge.org/downloads/hoppet-${hoppetver}.tgz > hoppet-${hoppetver}.tgz 2>> $CURRENTDIR/install.log
         else
-            wget --no-check-certificate http://hoppet.hepforge.org/downloads/hoppet-${hoppetver}.tgz >> $CURRENTDIR/install.log 2>&1
+            wget -U HEPFORGE --no-check-certificate http://hoppet.hepforge.org/downloads/hoppet-${hoppetver}.tgz >> $CURRENTDIR/install.log 2>&1
         fi
         tar xfz hoppet-${hoppetver}.tgz  >> $CURRENTDIR/install.log  2>&1
         cd hoppet-${hoppetver}
@@ -470,9 +470,9 @@ else
     APPLGRID_URL=https://applgrid.hepforge.org/downloads/applgrid-"$applgridver".tgz
     if [[ $http == "curl" ]]
     then
-        curl $APPLGRID_URL > applgrid-$applgridver.tgz  2>> $CURRENTDIR/install.log
+        curl -A HEPFORGE -fL $APPLGRID_URL > applgrid-$applgridver.tgz  2>> $CURRENTDIR/install.log
     else
-        wget --no-check-certificate $APPLGRID_URL >> $CURRENTDIR/install.log 2>&1
+        wget -U HEPFORGE --no-check-certificate $APPLGRID_URL >> $CURRENTDIR/install.log 2>&1
     fi
     tar xfz applgrid-$applgridver.tgz  >> $CURRENTDIR/install.log  2>&1
     cd applgrid-$applgridver
@@ -504,9 +504,9 @@ else
     APPLWRAP_URL=https://applgrid.hepforge.org/downloads/applwrap-"$applwrapver".tar.gz
     if [[ $http == "curl" ]]
     then
-        curl $APPLWRAP_URL > applwrap-"$applwrapver".tar.gz  2>> $CURRENTDIR/install.log
+        curl -A HEPFORGE -fL $APPLWRAP_URL > applwrap-"$applwrapver".tar.gz  2>> $CURRENTDIR/install.log
     else
-        wget --no-check-certificate $APPLWRAP_URL >> $CURRENTDIR/install.log 2>&1
+        wget -U HEPFORGE --no-check-certificate $APPLWRAP_URL >> $CURRENTDIR/install.log 2>&1
     fi
     tar xfz applwrap-$applwrapver.tar.gz  >> $CURRENTDIR/install.log  2>&1
     cd applwrap-$applwrapver
@@ -666,9 +666,9 @@ else
         echo "Installing DYTurbo ${dyturbover}..."
         if [[ $http == "curl" ]]
         then
-	    curl https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz > dyturbo-${dyturbover}.tar.gz 2>> $CURRENTDIR/install.log
+	    curl -A HEPFORGE -fL https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz > dyturbo-${dyturbover}.tar.gz 2>> $CURRENTDIR/install.log
         else
-	    wget --no-check-certificate https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz >> $CURRENTDIR/install.log 2>&1
+	    wget -U HEPFORGE --no-check-certificate https://dyturbo.hepforge.org/downloads/dyturbo-${dyturbover}.tar.gz >> $CURRENTDIR/install.log 2>&1
         fi
         tar xfz dyturbo-${dyturbover}.tar.gz  >> $CURRENTDIR/install.log  2>&1
         cd dyturbo-${dyturbover}
@@ -791,9 +791,9 @@ else
 
 	if [[ $http == "curl" ]]
 	then
-            curl "${PLOUGHSHARE_URL}" > ploughshare-${PLOUGHSHARE_VERSION}.tgz 2>> $CURRENTDIR/install.log
+            curl -A HEPFORGE -fL "${PLOUGHSHARE_URL}" > ploughshare-${PLOUGHSHARE_VERSION}.tgz 2>> $CURRENTDIR/install.log
 	else
-            wget --no-check-certificate "${PLOUGHSHARE_URL}" >> $CURRENTDIR/install.log 2>&1
+            wget -U HEPFORGE --no-check-certificate "${PLOUGHSHARE_URL}" >> $CURRENTDIR/install.log 2>&1
 	fi
 
 	# Extract the archive
