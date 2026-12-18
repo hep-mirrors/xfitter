@@ -2130,7 +2130,7 @@ C-------------------------------------------------------------------------------
       double precision Eigenvalues(NDimCovar)
       integer ifail
 
-      double precision factor, facMax, facMin
+      double precision factor, EigTol
 
       double precision, allocatable :: testm(:,:),diag(:)
       double precision Sum,Run
@@ -2145,21 +2145,38 @@ C Try to remove diagonal term first:
          allocate(testm(NCovar,NCovar))
          allocate(diag(NCovar))
 
-         facMax = 1.0D0
-         facMin = 0.0D0
-
-C First check if the matrix positive definite
+C The largest fraction f of the diagonal D that can be removed leaving
+C C - f*D positive semi-definite is the smallest eigenvalue of the
+C correlation matrix R = D^-1/2 C D^-1/2, because C - f*D and R - f*I
+C are congruent (Sylvester's law of inertia). One diagonalisation of R
+C therefore replaces the bisection on f that used to be here.
+C
+C That bisection compared the eigenvalues of C itself with exact zero.
+C For a singular C the smallest one is round-off, about -1e-9 against a
+C largest of 4.5e8, and its sign depends on the BLAS kernel and thread
+C count: on some CPUs every trial f was rejected, f was halved until it
+C underflowed to 0, and the loop never ended. R is scale-free, so the
+C round-off threshold below means the same thing for every matrix.
+C A point with no variance is decoupled (its row of C is zero), so it
+C gets a unit row in R and does not limit f.
 
          do i=1,NCovar
             do j=1,NCovar
-               testm(i,j) = Covar(i,j)
+               if (Covar(i,i).gt.0.0D0 .and. Covar(j,j).gt.0.0D0) then
+                  testm(i,j) = Covar(i,j)/sqrt(Covar(i,i)*Covar(j,j))
+               elseif (i.eq.j) then
+                  testm(i,j) = 1.0D0
+               else
+                  testm(i,j) = 0.0D0
+               endif
             enddo
          enddo
          Call MyDSYEVD(NCovar,testm,NCovar, EigenValues,IFail)
+         EigTol = NCovar*epsilon(1.0D0)*abs(EigenValues(NCovar))
 
-         if (EigenValues(1).lt.0) then
+         if (EigenValues(1).lt.-EigTol) then
             print
-     $   '(''Negative eigenvalue for the covariance matrix '',G12.3)',
+     $   '(''Negative eigenvalue for the correlation matrix '',G12.3)',
      $           Eigenvalues(1)
             print *,'List of eigenvalues'
             do i=1,NCovar
@@ -2170,35 +2187,11 @@ C First check if the matrix positive definite
 
          endif
 
-
-         do i=1,NCovar
-            do j=1,NCovar
-               testm(i,j) = Covar(i,j)
-            enddo
-         enddo
-         do while ((facMax-facMin.gt.0.01).or.(Eigenvalues(1).lt.0))
-            factor = 0.5*(facMax + facMin)
-            do i=1,NCovar
-               do j=1,NCovar
-                  testm(i,j) = Covar(i,j)
-               enddo
-            enddo
-            do j=1,NCovar
-               diag(j) = sqrt(factor*covar(j,j))
-               testm(j,j) = Covar(j,j) - diag(j)*diag(j)
-            enddo
-
-            Call MyDSYEVD(NCovar,testm,NCovar, EigenValues,IFail)
-
-
-            if (EigenValues(1).lt.0) then
-               facMax = factor
-            else
-               facMin = factor
-            endif
-         enddo
-         ! Ok, subtract diagonal:
+         ! Subtract as much of the diagonal as keeps C positive
+         ! semi-definite; nothing at all if it is not to begin with.
+         factor = max(0.0D0, EigenValues(1) - EigTol)
          do j=1,NCovar
+            diag(j) = sqrt(factor*Covar(j,j))
             Covar(j,j) = Covar(j,j) - diag(j)*diag(j)
          enddo
          DeAllocate(testm)
