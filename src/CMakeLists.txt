@@ -17,6 +17,7 @@ set(xfitter_SOURCES
   fortran_io.f
   ftheor_eval.cc
   GetChisquare.f
+  GetChisquare_new.f
   GetDummyXsection.f
   g_offset.cc
   #hfbanner.cc
@@ -52,6 +53,8 @@ set(xfitter_SOURCES
   num_utils/rnormx.f
   num_utils/deqn.f
   num_utils/deqn_lapack.f
+  num_utils/dinv_lapack.f
+  num_utils/spdsolve_lapack.f
   num_utils/xf_wtime.F
   num_utils/dfeqn.f
   num_utils/dfinv.f
