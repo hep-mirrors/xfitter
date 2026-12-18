@@ -1812,6 +1812,7 @@ C----------------------------------------------------------------------
      $     ,NDiag, List_Diag, NCovar, List_Covar
      $     ,fchi2_in, pchi2_in, fcorchi2_in)
 
+      use chi2_residuals, only: residuals, resize_residuals
       implicit none
 #include "ntot.inc"
 #include "systematics.inc"
@@ -1836,6 +1837,7 @@ C----------------------------------------------------------------------
       double precision SumCov(NCovarDim)
 
 C---------------------------------------------------------------------------
+      call resize_residuals(npoints + NSys)
       fchi2_in = 0.0D0
  ! Also zero fit/control sample chi2s
       chi2_fit = 0.

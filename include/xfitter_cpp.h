@@ -261,9 +261,8 @@ extern"C" {
   } fermion_masses_;
 
 
-  extern struct {
-    double residuals_[NTOT_C];
-  } c_resid_;
+  // Valid until the next chi2 evaluation, which may resize the buffer.
+  const double* xfitter_chi2_residuals();
 
   extern struct {
     double chi2_poi_tot;

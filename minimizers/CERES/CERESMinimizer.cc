@@ -82,6 +82,7 @@ struct CostFunctorData {
     cout << std::endl;
     double chi2;
     myFCN(chi2,parameters[0],2);
+    const double* chi2Residuals = xfitter_chi2_residuals();
     chi2 = 0;
     int nres = _nres;
     bool calctotoff = true;
@@ -90,7 +91,7 @@ struct CostFunctorData {
 
     for (int i = 0; i < nres; i++) {
       if (i < cndatapoints_.npoints + systema_.nsys)
-        residuals[i] = sqrt(2.)*c_resid_.residuals_[i];
+        residuals[i] = sqrt(2.)*chi2Residuals[i];
       else
         //Log penalty terms
       {
