@@ -50,6 +50,7 @@ set(xfitter_SOURCES
   num_utils/ranmar.f
   num_utils/rnormx.f
   num_utils/deqn.f
+  num_utils/xf_wtime.F
   num_utils/dfeqn.f
   num_utils/dfinv.f
   num_utils/rzero.f
