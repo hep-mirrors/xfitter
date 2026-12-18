@@ -48,10 +48,21 @@ set(CMAKE_CXX_FLAGS "-O ${CMAKE_CXX_FLAGS}")
 set(CMAKE_Fortran_FLAGS "-O ${CMAKE_Fortran_FLAGS}")
 set(CMAKE_C_FLAGS "-O ${CMAKE_C_FLAGS}")
 
+option(OPENMP "Enable OpenMP parallelisation" ON)
+
 if(OPENMP)
-  set(CMAKE_CXX_FLAGS "-fopenmp ${CMAKE_CXX_FLAGS}")
-  set(CMAKE_Fortran_FLAGS "-fopenmp ${CMAKE_Fortran_FLAGS}")
-  set(CMAKE_C_FLAGS "-fopenmp ${CMAKE_C_FLAGS}")
+  find_package(OpenMP)
+  if(OpenMP_CXX_FOUND OR OPENMP_FOUND)
+    set(CMAKE_CXX_FLAGS     "${OpenMP_CXX_FLAGS} ${CMAKE_CXX_FLAGS}")
+    set(CMAKE_Fortran_FLAGS "${OpenMP_Fortran_FLAGS} ${CMAKE_Fortran_FLAGS}")
+    set(CMAKE_C_FLAGS       "${OpenMP_C_FLAGS} ${CMAKE_C_FLAGS}")
+    message(STATUS "OpenMP enabled (CXX: ${OpenMP_CXX_FLAGS})")
+  else()
+    message(STATUS "OpenMP requested but not available on this system - building without OpenMP")
+    set(OPENMP OFF)
+  endif()
+else()
+  message(STATUS "OpenMP disabled (-DOPENMP=OFF)")
 endif()
 
 if(ROOT_FOUND)
@@ -109,7 +120,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 # For semaphore in multithreading
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread -lrt")
+# (librt does not exist on macOS; sem_open/shm are in libSystem there)
+if(APPLE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+else()
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread -lrt")
+endif()
 
 #When linking, set rpath to install directories
 #This eliminates the need to add xfitter libraries to LD_LIBRARY_PATH
